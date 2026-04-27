@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NexStore — Loja Online</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-symbol">◈</span>
+      <span class="logo-text">NexStore</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="produtos">Produtos</button>
+      <button class="nav-btn" data-tab="cadastrar">Cadastrar</button>
+      <button class="nav-btn" data-tab="compra">Carrinho</button>
+    </nav>
+    <div class="api-badge">
+      <span class="api-dot"></span>
+      API: localhost:3000
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ========================
+         TAB: LISTAR PRODUTOS
+    ========================= -->
+    <section class="tab-panel active" id="tab-produtos">
+      <div class="panel-header">
+        <div>
+          <h1 class="panel-title">Produtos</h1>
+          <p class="panel-sub">Catálogo disponível na loja</p>
+        </div>
+        <button class="btn btn-outline" id="btn-listar">
+          <span>↻</span> Atualizar
+        </button>
+      </div>
+
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">Total de produtos</span>
+          <span class="stat-value" id="stat-total">—</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Menor preço</span>
+          <span class="stat-value" id="stat-min">—</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Maior preço</span>
+          <span class="stat-value" id="stat-max">—</span>
+        </div>
+      </div>
+
+      <div class="produtos-grid" id="produtos-grid">
+        <div class="empty-state">
+          <span class="empty-icon">◈</span>
+          <p>Clique em <strong>Atualizar</strong> para carregar os produtos</p>
+        </div>
+      </div>
+
+      <!-- Response block -->
+      <div class="response-block" id="resp-listar"></div>
+    </section>
+
+    <!-- ========================
+         TAB: CADASTRAR PRODUTO
+    ========================= -->
+    <section class="tab-panel" id="tab-cadastrar">
+      <div class="panel-header">
+        <div>
+          <h1 class="panel-title">Cadastrar Produto</h1>
+          <p class="panel-sub">Adicionar novo produto ao sistema</p>
+        </div>
+      </div>
+
+      <div class="form-layout">
+        <div class="form-card">
+          <div class="form-group">
+            <label class="form-label">Nome do produto</label>
+            <input class="form-input" id="inp-nome" type="text" placeholder="Ex: Monitor Ultrawide"/>
+            <span class="form-hint">Mínimo 3 caracteres</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Preço (R$)</label>
+              <input class="form-input" id="inp-preco" type="number" step="0.01" min="0.01" placeholder="0,00"/>
+              <span class="form-hint">Deve ser maior que zero</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estoque</label>
+              <input class="form-input" id="inp-estoque" type="number" min="0" placeholder="0"/>
+              <span class="form-hint">Não pode ser negativo</span>
+            </div>
+          </div>
+
+          <div class="form-preview" id="form-preview">
+            <span class="preview-label">Preview do JSON enviado:</span>
+            <pre class="preview-code" id="preview-json">{
+  "nome": "",
+  "preco": 0,
+  "estoque": 0
+}</pre>
+          </div>
+
+          <button class="btn btn-primary" id="btn-cadastrar">
+            Cadastrar Produto →
+          </button>
+        </div>
+
+        <div class="camada-info">
+          <h3 class="info-title">Fluxo da requisição</h3>
+
+          <div class="flow-step" id="flow-1">
+            <div class="step-dot"></div>
+            <div class="step-content">
+              <span class="step-layer">Apresentação</span>
+              <span class="step-desc">POST /produtos recebe o JSON</span>
+            </div>
+          </div>
+          <div class="flow-line"></div>
+          <div class="flow-step" id="flow-2">
+            <div class="step-dot"></div>
+            <div class="step-content">
+              <span class="step-layer">Serviço</span>
+              <span class="step-desc">Valida nome, preço e estoque</span>
+            </div>
+          </div>
+          <div class="flow-line"></div>
+          <div class="flow-step" id="flow-3">
+            <div class="step-dot"></div>
+            <div class="step-content">
+              <span class="step-layer">Dados</span>
+              <span class="step-desc">repository.salvar() persiste</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="response-block" id="resp-cadastrar"></div>
+    </section>
+
+    <!-- ========================
+         TAB: CARRINHO / COMPRA
+    ========================= -->
+    <section class="tab-panel" id="tab-compra">
+      <div class="panel-header">
+        <div>
+          <h1 class="panel-title">Carrinho</h1>
+          <p class="panel-sub">Calcular total da compra</p>
+        </div>
+        <button class="btn btn-outline" id="btn-limpar-carrinho">Limpar</button>
+      </div>
+
+      <div class="compra-layout">
+        <!-- Adicionar item -->
+        <div class="compra-form">
+          <h3 class="section-title">Adicionar item</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">ID do Produto</label>
+              <input class="form-input" id="inp-prod-id" type="number" min="1" placeholder="1"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quantidade</label>
+              <input class="form-input" id="inp-qtd" type="number" min="1" value="1"/>
+            </div>
+          </div>
+          <button class="btn btn-outline" id="btn-add-item">+ Adicionar ao carrinho</button>
+
+          <div class="desconto-info">
+            <span class="desconto-icon">◆</span>
+            <span>Compras acima de <strong>R$ 500,00</strong> ganham <strong>10% de desconto</strong></span>
+          </div>
+        </div>
+
+        <!-- Lista do carrinho -->
+        <div class="carrinho-area">
+          <h3 class="section-title">Itens no carrinho</h3>
+          <div class="carrinho-list" id="carrinho-list">
+            <div class="empty-state small">
+              <span>Nenhum item adicionado</span>
+            </div>
+          </div>
+
+          <div class="carrinho-json">
+            <span class="preview-label">JSON que será enviado:</span>
+            <pre class="preview-code" id="carrinho-json-preview">{ "itens": [] }</pre>
+          </div>
+
+          <button class="btn btn-primary" id="btn-calcular">
+            Calcular Total →
+          </button>
+        </div>
+      </div>
+
+      <div class="response-block" id="resp-compra"></div>
+
+      <!-- Resultado da compra -->
+      <div class="resultado-compra" id="resultado-compra" style="display:none">
+        <h3 class="resultado-title">Resumo da Compra</h3>
+        <div id="resultado-detalhes"></div>
+        <div class="resultado-total" id="resultado-total"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
